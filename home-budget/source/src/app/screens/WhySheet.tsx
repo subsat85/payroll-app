@@ -14,7 +14,7 @@ export const WhySheet = ({ v }: V) => (
           </button>
         </div>
         <section className="sum">
-          <h3>المتاح للتوزيع</h3>
+          <h3>الرصيد المتاح</h3>
           <div className="rw">
             <span>الرصيد الحالي</span>
             <b className="num">{v.bal}</b>
@@ -38,15 +38,15 @@ export const WhySheet = ({ v }: V) => (
             </Fragment>
           ))}
           <div className="rw" style={{ borderTop: '1px solid var(--line)', paddingTop: '9px' }}>
-            <span>المتاح للتوزيع</span>
-            <b className={v.monthC}>{v.monthV}</b>
+            <span>الرصيد المتاح</span>
+            <b className="num">{v.monthV}</b>
           </div>
         </section>
         <section className="sum">
           <h3>حد اليوم</h3>
           <div className="rw">
-            <span>المتاح قبل مصروف اليوم</span>
-            <b className="num">{v.startV}</b>
+            <span>الرصيد المتاح</span>
+            <b className="num">{v.monthV}</b>
           </div>
           <div className="rw">
             <span>مقسوماً على الأيام المتبقية</span>
@@ -60,10 +60,7 @@ export const WhySheet = ({ v }: V) => (
             <span>صرفت اليوم</span>
             <b className="num">{v.spentT}</b>
           </div>
-          <div className="rw">
-            <span>باقي لك اليوم</span>
-            <b className={v.todayC}>{v.todayV}</b>
-          </div>
+          <p className="sm mut">الحد إرشادي ولا يُخصم من رصيدك. مصروفك الفعلي وحده ينقص الرصيد، وما صرفته اليوم محسوب فيه.</p>
         </section>
         <section className="sum">
           <h3>حد {v.weekN}</h3>
@@ -73,8 +70,8 @@ export const WhySheet = ({ v }: V) => (
             <b className="num">{v.weekL}</b>
           </div>
           <div className="rw">
-            <span>الباقي بعد مصروف اليوم</span>
-            <b className={v.weekC}>{v.weekV}</b>
+            <span>يبقى بعدها من المتاح</span>
+            <b className="num">{v.weekV}</b>
           </div>
         </section>
         <section className="sum">
@@ -94,7 +91,7 @@ export const WhySheet = ({ v }: V) => (
           )}
         </section>
         <div className="pan sm">
-          <p>إذا تجاوزت الحد في يوم، ينقص رصيدك فينخفض حد الأيام الباقية. وإذا وفّرت، يرتفع.</p>
+          <p>بعد كل عملية يُعاد توزيع الرصيد المتاح على الأيام المتبقية، فيتكيف الحد تلقائياً.</p>
           <p>الدفع من فاتورة مسجلة أو مبلغ محجوز لا يُحسب مرة ثانية، لأنه مخصوم مسبقاً.</p>
           {!!v.hasExpT && (
             <>

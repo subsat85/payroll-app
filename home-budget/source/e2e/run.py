@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     btn('إضافة عملية').click(); p.locator('.cat.add').click(); W(); s2 = p.locator('.sheet').nth(1); s2.get_by_label('اسم البند').fill('مدرسة الأولاد'); s2.locator('.icb').nth(5).click(); s2.locator('.swt').nth(4).click(); btn('حفظ البند').click(); W(300)
     check('new item is selected at once', p.locator('.cat[aria-pressed=true]').inner_text().strip() == 'مدرسة الأولاد'); p.locator('.amtin').fill('5.5'); btn('حفظ المصروف').click(); W(); check('new item used', bal() == '520.000', bal())
     btn('إعادة حساب الميزانية').click(); W(300); check('refresh shows its tip', p.locator('.tip').is_visible()); shot('09-home'); overflow('home'); check('refresh changes no record', bal() == '520.000')
-    p.locator('.dial').click(); W(); shot('10-why'); overflow('explanation'); btn('تم', exact=True).click()
+    p.locator('.dial').click(); W(); shot('10-why'); overflow('explanation'); btn('تم', exact=True).click(); check('the ring shows the available balance', '520.000' in p.locator('.dial').inner_text(), p.locator('.dial').inner_text())
     nav('العمليات'); shot('11-ops'); overflow('operations'); check('five operations listed', '5' in p.get_by_text('عدد العمليات').inner_text(), p.get_by_text('عدد العمليات').inner_text())
     p.locator('.li', has_text='التموين').click(); W(); shot('12-tx'); overflow('operation'); btn('تعديل').click(); W(); p.locator('.amtin').fill('20'); btn('حفظ التعديل').click(); W(); check('edit an operation', bal() == '518.500', bal())
     nav('العمليات'); p.locator('.li', has_text='التموين').click(); W(); btn('حذف').click(); W(); btn('تأكيد الحذف').click(); W(); check('delete after confirmation', bal() == '538.500', bal())

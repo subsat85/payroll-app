@@ -1024,18 +1024,14 @@ export class Controller extends Component<Props, any> {
           sp: this.fmt(sp),
           al: c.base ? ' من ' + this.fmt(al) : '',
           raw: c.raw !== undefined ? c.raw : c.base ? (c.base / 1000).toFixed(3) : '',
-          left: !c.base ? 'لم يُحدَّد مبلغ' : left < 0 ? 'تجاوز ' + this.fmt(-left) : 'باقي ' + this.fmt(left),
-          lcls: c.base && left < 0 ? 'neg' : 'mut',
+          left: !c.base ? 'لم يُحدَّد مبلغ' : left < 0 ? 'أعلى من الخطة بـ ' + this.fmt(-left) : 'باقي ' + this.fmt(left),
+          lcls: 'mut',
           pc,
           has: c.base > 0 || sp > 0,
           pct: al ? this.dig(pc) + '%' : '',
           short: al < c.base,
           shortT: 'مموّل ' + this.fmt(al) + ' من ' + this.fmt(c.base),
-          bar:
-            'width:' +
-            (c.base ? Math.min(100, pc) : 0) +
-            '%;background:' +
-            (pc > 100 ? 'var(--red)' : pc >= 85 ? 'var(--org)' : 'var(--em)'),
+          bar: 'width:' + (c.base ? Math.min(100, pc) : 0) + '%;background:' + 'var(--em)',
           type: (e) => {
             const raw = e.target.value,
               v = raw.trim() ? this.parse(raw) : 0;
@@ -1259,39 +1255,26 @@ export class Controller extends Component<Props, any> {
       add: this.open('exp'),
       addInc: this.open('inc'),
       addDebt: this.open('debt', { dir: s.dtab }),
+      // the ring shows how much of the balance is free of commitments
       arc:
-        'background:conic-gradient(' +
-        (d.avail < 0 || d.today < 0 ? 'var(--red)' : 'var(--em)') +
-        ' ' +
-        (d.avail < 0 ? 100 : Math.min(100, d.daily ? (d.spent / d.daily) * 100 : d.spent ? 100 : 0)).toFixed(1) +
+        'background:conic-gradient(var(--em) ' +
+        (d.bal > 0 ? Math.min(100, Math.max(0, (d.avail / d.bal) * 100)) : 0).toFixed(1) +
         '%,transparent 0)',
-      bigSt: 'font-size:' + (Math.abs(d.today) >= 1e7 ? 28 : Math.abs(d.today) >= 1e6 ? 34 : 42) + 'px',
-      bigCls: 'big num' + (d.today < 0 || d.avail < 0 ? ' neg' : ''),
-      over: d.today < 0,
-      okDay: d.today >= 0 && d.avail >= 0,
+      bigSt: 'font-size:' + (Math.abs(d.avail) >= 1e7 ? 28 : Math.abs(d.avail) >= 1e6 || d.avail < 0 ? 34 : 42) + 'px;color:var(--em)',
       short: d.avail < 0,
       shortV: this.fmt(-d.avail),
-      heroCls: 'hero',
-      heroT: d.today < 0 ? 'تجاوزت حد اليوم بمقدار' : 'باقي لك اليوم',
-      heroV: this.fmt(Math.abs(d.today)),
       daily: this.fmt(d.daily),
-      spentT: this.fmt(d.spent),
-      nextD: this.fmt(d.next),
+      spentT: this.fmt(this.calculateTotalExpenses([T, T])),
       weekL: this.fmt(w.limit),
-      weekV: this.fmt(w.v),
-      weekC: 'num' + (w.v < 0 ? ' neg' : ''),
+      weekV: this.fmt(w.after),
       weekN: this.days(w.n),
       monthV: this.fmt(d.avail),
-      monthC: 'num' + (d.avail < 0 ? ' neg' : ''),
       monthN: this.days(d.left),
       resv: this.fmt(-(d.bills + d.debts + d.held)),
       parts,
       why: s.why,
       openWhy: this.set('why', true),
       closeWhy: this.set('why', false),
-      startV: this.fmt(d.start),
-      todayV: this.fmt(d.today),
-      todayC: 'num' + (d.today < 0 ? ' neg' : ''),
       recalc: () => this.recalc(),
       spinSt: 'transform:rotate(' + s.spin * 360 + 'deg)',
       tip: s.tip,
@@ -1303,7 +1286,6 @@ export class Controller extends Component<Props, any> {
       hasUnd: undated > 0,
       expT: 'دخل متوقع بقيمة ' + this.m(expSum) + ' لا يدخل في الحساب حتى يصلك.',
       hasExpT: expSum > 0,
-      dayBar: 'width:' + Math.min(100, d.daily ? (d.spent / d.daily) * 100 : d.spent ? 100 : 0) + '%',
       alerts,
       hasAlerts: alerts.length > 0,
       alertN: this.dig(alerts.length),
@@ -1350,7 +1332,7 @@ export class Controller extends Component<Props, any> {
       fcReady: fc.ready,
       noFc: !fc.ready,
       hasExpd: s.expected.length > 0,
-      usedBar: 'width:' + Math.min(100, used) + '%;background:' + (used > 100 ? 'var(--red)' : 'var(--em)'),
+      usedBar: 'width:' + Math.min(100, used) + '%;background:' + 'var(--em)',
       fcV: this.fmt(fc.end),
       fcE: this.fmt(fc.exp),
       fcA: this.fmt(fc.avg),

@@ -6,7 +6,7 @@ export const Home = ({ v }: V) => (
   <>
     <div className="cols">
       <div className="sec">
-        <section className={v.heroCls} aria-label="حدود الإنفاق">
+        <section className="hero" aria-label="حدود الإنفاق">
           <div className="rw">
             <h2>حدود الإنفاق</h2>
             <span className="rfw">
@@ -27,25 +27,16 @@ export const Home = ({ v }: V) => (
           <button className="dial" aria-haspopup="dialog" onClick={v.openWhy}>
             <span className="arc" style={css(v.arc)}></span>
             <span className="disk">
-              <span className="sm mut">{v.heroT}</span>
-              <span className={v.bigCls} style={css(v.bigSt)}>
-                {v.heroV}
+              <span className="sm mut">الرصيد المتاح</span>
+              <span className="big num" style={css(v.bigSt)}>
+                {v.monthV}
               </span>
               <span className="sm mut">JOD</span>
             </span>
           </button>
-          {!!v.over && (
-            <>
-              <p className="alert bad sm">
-                <span>بسبب التجاوز، يصبح الحد اليومي {v.nextD} JOD لبقية الأيام.</span>
-              </p>
-            </>
-          )}
           {!!v.short && (
             <>
-              <p className="alert bad sm">
-                <span>الرصيد لا يغطي الالتزامات والمبالغ المحجوزة. النقص {v.shortV} JOD.</span>
-              </p>
+              <p className="pan sm">التزاماتك المحجوزة أكبر من رصيدك الحالي بمقدار {v.shortV} JOD.</p>
             </>
           )}
           <div className="two pan" style={{ display: 'grid' }}>
@@ -53,14 +44,14 @@ export const Home = ({ v }: V) => (
               <span className="sm mut">حد اليوم</span>
               <b className="num">{v.daily}</b>
               <span className="sm mut">
-                صرفت <span className="num">{v.spentT}</span>
+                صرفت اليوم <span className="num">{v.spentT}</span>
               </span>
             </div>
             <div className="k">
               <span className="sm mut">حد {v.weekN}</span>
               <b className="num">{v.weekL}</b>
               <span className="sm mut">
-                باقي <span className={v.weekC}>{v.weekV}</span>
+                يبقى بعدها <span className="num">{v.weekV}</span>
               </span>
             </div>
           </div>
@@ -74,8 +65,8 @@ export const Home = ({ v }: V) => (
               <b className="num">{v.resv}</b>
             </div>
             <div className="rw" style={{ borderTop: '1px solid var(--line)', paddingTop: '9px' }}>
-              <span>المتاح للتوزيع</span>
-              <b className={v.monthC}>{v.monthV}</b>
+              <span>الرصيد المتاح</span>
+              <b className="num">{v.monthV}</b>
             </div>
             <div className="rw">
               <span>الأيام المتبقية</span>

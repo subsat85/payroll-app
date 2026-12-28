@@ -138,34 +138,23 @@ export function calculateAvailableBudget(d: Data, today: Day): Available {
   const held = sum(d.cats, (c) => itemReserve(d, c, alloc, month)) + sum(d.rsv, (r) => r.a);
   return { bal, bills, debts, held, avail: bal - bills - debts - held };
 }
-/** Today's spending that came out of the available money, not out of a bill or a reserve. */
-export const flexibleToday = (d: Data, today: Day): Fils =>
-  sum(
-    d.txs.filter((t) => t.t === 'exp' && t.date === today && !t.bill && !t.rsv && !d.cats.find((c) => c.id === t.cat)?.lock),
-    (t) => t.a,
-  );
-
 export interface Daily extends Available {
-  spent: Fils;
+  /** days left in the cycle, today included */
   left: number;
-  start: Fils;
+  /** a guide only: it follows the available balance and is never deducted from it */
   daily: Fils;
-  today: Fils;
-  next: Fils;
 }
+/** Daily guide = available balance / days left. Spending more or less in a day simply spreads over the days left. */
 export function calculateDailyAllowance(d: Data, today: Day): Daily {
   const v = calculateAvailableBudget(d, today),
-    spent = flexibleToday(d, today);
-  const left = dayNumber(financialMonth(d, today)[1]) - dayNumber(today) + 1;
-  const start = v.avail + spent,
-    daily = start > 0 ? Math.floor(start / left) : 0;
-  return { ...v, spent, left, start, daily, today: daily - spent, next: left > 1 ? Math.max(0, Math.floor(v.avail / (left - 1))) : 0 };
+    left = dayNumber(financialMonth(d, today)[1]) - dayNumber(today) + 1;
+  return { ...v, left, daily: Math.floor(Math.max(0, v.avail) / left) };
 }
 /** The next 7 days, or the days left if fewer. A part of the same available money, never an extra amount. */
-export function calculateWeeklyAllowance(x: Daily): { n: number; limit: Fils; v: Fils } {
+export function calculateWeeklyAllowance(x: Daily): { n: number; limit: Fils; after: Fils } {
   const n = Math.min(7, x.left),
     limit = x.daily * n;
-  return { n, limit, v: limit - x.spent };
+  return { n, limit, after: Math.max(0, x.avail) - limit };
 }
 /** Until the end of the cycle: all that is available. */
 export const calculateMonthlyAllowance = (d: Data, today: Day): Fils => calculateAvailableBudget(d, today).avail;
